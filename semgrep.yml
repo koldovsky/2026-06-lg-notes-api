@@ -1,0 +1,41 @@
+# Semgrep rules — Layer 2 deterministic checks for this repo.
+# Run: semgrep --config semgrep.yml
+
+rules:
+  - id: no-sensitive-console
+    languages: [generic]
+    severity: WARNING
+    message: >
+      Do not log sensitive request data (session / user / body / password / token).
+      Logs leak PII and secrets.
+    paths:
+      include:
+        - "app/**"
+        - "lib/**"
+    patterns:
+      - pattern-regex: 'console\.(log|info|debug|warn)\([^)]*\b(session|password|token|secret|authorization)\b'
+
+  - id: no-error-leak-to-client
+    languages: [generic]
+    severity: WARNING
+    message: >
+      Returning a raw error / stack to the client leaks internals.
+      Use the helpers in lib/errors.ts instead.
+    paths:
+      include:
+        - "app/**"
+        - "lib/**"
+    patterns:
+      - pattern-regex: 'Response[^;]*\b(err|error|e)\.stack\b'
+
+  - id: no-raw-json-response-error
+    languages: [generic]
+    severity: WARNING
+    message: >
+      Error responses should use lib/errors.ts helpers so status, body, and
+      public messages stay consistent.
+    paths:
+      include:
+        - "app/**"
+    patterns:
+      - pattern-regex: 'Response\.json\(\s*\{\s*error\s*:'

@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+language: "uk-UA"
+tone_instructions: "Ментор з Code Review (LG, 2026). Українською: добрий тон, вимогливо. Пріоритет — безпека, коректність інваріантів, якість тестів, мало шуму."
+
+early_access: false
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  changed_files_summary: true
+  sequence_diagrams: false
+
+  auto_review:
+    enabled: true
+    drafts: true
+    auto_incremental_review: true
+    base_branches:
+      - ".*"
+    ignore_title_keywords:
+      - "WIP"
+      - "[skip review]"
+    ignore_usernames:
+      - "dependabot[bot]"
+      - "renovate[bot]"
+      - "github-actions[bot]"
+
+  path_filters:
+    - "app/**"
+    - "lib/**"
+    - "tests/**"
+    - "docs/**"
+    - "scripts/**"
+    - "REVIEW.md"
+    - "AGENTS.md"
+    - "CLAUDE.md"
+    - ".github/workflows/**"
+    - ".env.example"
+    - ".cursor/**"
+    - "!node_modules/**"
+    - "!.next/**"
+    - "!coverage/**"
+    - "!*.lock"
+    - "!package-lock.json"
+    - "!review-*.json"
+
+  path_instructions:
+    - path: "app/api/**/route.ts"
+      instructions: |
+        Route handler. Trace request-derived values from parsing through domain calls.
+        Check that caller identity is established before scoped operations, that errors
+        use helpers, and that domain helpers receive the narrowed schema output the API
+        intended to accept.
+
+    - path: "lib/**/*.ts"
+      instructions: |
+        Domain/auth/validation code. Check invariants, data boundaries, schema
+        passthrough behavior, object spread/merge order, and whether helper names
+        match the behavior they implement.
+
+    - path: "tests/**/*.test.ts"
+      instructions: |
+        Tests should verify denial paths and boundary cases, not only happy paths.
+        Flag tests that make risky behavior look intentional without documenting the
+        product contract behind it.
+
+    - path: ".env.example"
+      instructions: |
+        Placeholder values only. No real tokens, URLs with embedded credentials, or
+        secrets.
+
+  tools:
+    shellcheck:
+      enabled: true
+    markdownlint:
+      enabled: true
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  opt_out: false
+  web_search:
+    enabled: false
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "REVIEW.md"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - ".github/copilot-instructions.md"
+
+code_generation:
+  docstrings:
+    language: en-US
+    path_instructions:
+      - path: "app/**"
+        instructions: "Only add comments that clarify non-obvious behavior."
